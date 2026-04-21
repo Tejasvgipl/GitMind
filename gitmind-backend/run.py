@@ -5,10 +5,6 @@ import uvicorn
 
 if __name__ == "__main__":
     host = os.getenv("GITMIND_HOST", "127.0.0.1")
-    port = int(os.getenv("GITMIND_PORT", "8000"))
-    uvicorn.run("app.main:app", host=host, port=port, reload=False)
-import uvicorn
-
-
-if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
+    port = int(os.getenv("GITMIND_PORT", "8001"))
+    reload = os.getenv("GITMIND_RELOAD", "false").lower() == "true"
+    uvicorn.run("app.main:app", host=host, port=port, reload=reload)

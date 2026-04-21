@@ -1,26 +1,59 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import api from "../services/api";
 
-export default function Home() {
+export default function Home({ authUser, onAuthUserUpdate }) {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [mode, setMode] = useState("github");
   const [githubUrl, setGithubUrl] = useState("");
+  const [githubToken, setGithubToken] = useState("");
   const [localPath, setLocalPath] = useState("");
   const [message, setMessage] = useState("");
   const [repos, setRepos] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [githubConnection, setGithubConnection] = useState({ connected: false, github_login: null });
+  const [githubLoading, setGithubLoading] = useState(false);
 
   const loadRepos = async () => {
     const res = await api.get("/repos/");
     setRepos(res.data);
   };
 
+  const loadGitHubConnection = async () => {
+    const res = await api.get("/auth/github/status");
+    setGithubConnection(res.data);
+    if (authUser && onAuthUserUpdate) {
+      onAuthUserUpdate({ ...authUser, github_login: res.data.github_login || null });
+    }
+  };
+
   useEffect(() => {
-    loadRepos().catch(() => {
+    Promise.all([loadRepos(), loadGitHubConnection()]).catch(() => {
       setMessage("Backend is not reachable yet.");
     });
   }, []);
+
+  useEffect(() => {
+    const githubStatus = searchParams.get("github");
+    if (!githubStatus) {
+      return;
+    }
+
+    if (githubStatus === "connected") {
+      setMessage("GitHub account connected. Private repository imports can now use your GitHub access.");
+      loadGitHubConnection().catch(() => {});
+    } else if (githubStatus === "error") {
+      const githubMessage = searchParams.get("message") || "GitHub connection failed.";
+      setMessage(githubMessage);
+    }
+
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("github");
+    nextParams.delete("message");
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const handleSubmit = async () => {
     if (mode === "github" && !githubUrl.trim()) {
@@ -38,12 +71,18 @@ export default function Home() {
     try {
       const res =
         mode === "github"
-          ? await api.post("/repos/", { github_url: githubUrl })
+          ? await api.post("/repos/", { github_url: githubUrl, github_token: githubToken })
           : await api.post("/repos/local", { local_path: localPath });
-      setMessage(`Repo added successfully: ${res.data.name}`);
+      setMessage(
+        res.data.already_indexed
+          ? `Index already existed for ${res.data.name}. Opening it now.`
+          : `Index created for ${res.data.name}. Opening it now.`
+      );
       setGithubUrl("");
+      setGithubToken("");
       setLocalPath("");
       await loadRepos();
+      navigate(`/app/repos/${res.data.id}`);
     } catch (err) {
       setMessage(err.response?.data?.detail || "Something went wrong");
     } finally {
@@ -51,127 +90,188 @@ export default function Home() {
     }
   };
 
+  const handleConnectGitHub = async () => {
+    setGithubLoading(true);
+    setMessage("");
+
+    try {
+      const res = await api.post("/auth/github/start");
+      window.location.assign(res.data.authorization_url);
+    } catch (err) {
+      setMessage(err.response?.data?.detail || "Failed to start GitHub OAuth.");
+      setGithubLoading(false);
+    }
+  };
+
+  const handleDisconnectGitHub = async () => {
+    setGithubLoading(true);
+    setMessage("");
+
+    try {
+      const res = await api.post("/auth/github/disconnect");
+      setGithubConnection(res.data);
+      if (authUser && onAuthUserUpdate) {
+        onAuthUserUpdate({ ...authUser, github_login: null });
+      }
+      setMessage("GitHub account disconnected.");
+    } catch (err) {
+      setMessage(err.response?.data?.detail || "Failed to disconnect GitHub.");
+    } finally {
+      setGithubLoading(false);
+    }
+  };
+
   return (
-    <div style={{ padding: "32px", fontFamily: "Segoe UI, sans-serif" }}>
-      <div
-        style={{
-          maxWidth: "860px",
-          margin: "0 auto",
-          background: "#ffffff",
-          border: "1px solid #dbe3f0",
-          borderRadius: "16px",
-          padding: "24px",
-          boxShadow: "0 12px 32px rgba(15, 23, 42, 0.08)",
-        }}
-      >
-        <h1 style={{ marginTop: 0 }}>GitMind</h1>
-        <p>Import a public GitHub repository or a local project folder and inspect the indexed files.</p>
+    <div className="page">
+      <section className="hero">
+        <div className="hero-grid">
+          <div>
+            <span className="eyebrow">Index once. Re-open anytime.</span>
+            <h1>Turn any repo into a scrollable vibe check.</h1>
+            <p className="hero-copy">
+              Drop a GitHub URL or local folder and GitMind builds a fast index of the codebase,
+              docs, and structure. Re-submit the same link later and it opens the existing index
+              instead of failing.
+            </p>
 
-        <div style={{ display: "flex", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
-          <button
-            onClick={() => setMode("github")}
-            style={{
-              padding: "10px 16px",
-              borderRadius: "999px",
-              border: mode === "github" ? "1px solid #0f172a" : "1px solid #cbd5e1",
-              background: mode === "github" ? "#0f172a" : "#ffffff",
-              color: mode === "github" ? "#ffffff" : "#0f172a",
-              cursor: "pointer",
-            }}
-          >
-            GitHub URL
-          </button>
-          <button
-            onClick={() => setMode("local")}
-            style={{
-              padding: "10px 16px",
-              borderRadius: "999px",
-              border: mode === "local" ? "1px solid #0f172a" : "1px solid #cbd5e1",
-              background: mode === "local" ? "#0f172a" : "#ffffff",
-              color: mode === "local" ? "#ffffff" : "#0f172a",
-              cursor: "pointer",
-            }}
-          >
-            Local Folder
-          </button>
-        </div>
+            <div className="hero-stats">
+              <div className="stat-card">
+                <div className="mini-label">Library</div>
+                <div className="repo-name">{repos.length}</div>
+                <div className="muted">indexed repos in your current workspace</div>
+              </div>
+              <div className="stat-card">
+                <div className="mini-label">Flow</div>
+                <div className="repo-name">Idempotent</div>
+                <div className="muted">same repo URL returns the existing index</div>
+              </div>
+              <div className="stat-card">
+                <div className="mini-label">Output</div>
+                <div className="repo-name">Docs + Files</div>
+                <div className="muted">overview, commands, languages, and summaries</div>
+              </div>
+            </div>
+          </div>
 
-        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-          {mode === "github" ? (
-            <input
-              type="text"
-              value={githubUrl}
-              onChange={(e) => setGithubUrl(e.target.value)}
-              placeholder="https://github.com/user/repo.git"
-              style={{
-                flex: "1 1 480px",
-                padding: "12px",
-                borderRadius: "10px",
-                border: "1px solid #cbd5e1",
-              }}
-            />
-          ) : (
-            <input
-              type="text"
-              value={localPath}
-              onChange={(e) => setLocalPath(e.target.value)}
-              placeholder="C:\\Users\\DELL\\OneDrive\\Desktop\\GitMind\\gitmind-backend"
-              style={{
-                flex: "1 1 480px",
-                padding: "12px",
-                borderRadius: "10px",
-                border: "1px solid #cbd5e1",
-              }}
-            />
-          )}
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            style={{
-              padding: "12px 20px",
-              borderRadius: "10px",
-              border: "none",
-              background: loading ? "#94a3b8" : "#0f172a",
-              color: "#ffffff",
-              cursor: loading ? "not-allowed" : "pointer",
-            }}
-          >
-            {loading ? "Analyzing..." : "Analyze Repo"}
-          </button>
-        </div>
+          <div className="hero-panel">
+            <div className="mini-label" style={{ background: "rgba(255,255,255,0.14)", color: "#fff6f2" }}>
+              Launch Pad
+            </div>
+            <h2 className="section-title">Import a repo</h2>
 
-        {message ? <p style={{ marginTop: "16px" }}>{message}</p> : null}
-
-        <h2 style={{ marginTop: "32px" }}>Imported Repositories</h2>
-        {repos.length === 0 ? (
-          <p>No repositories added yet.</p>
-        ) : (
-          <div style={{ display: "grid", gap: "12px" }}>
-            {repos.map((repo) => (
-              <div
-                key={repo.id}
-                style={{
-                  padding: "16px",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "12px",
-                  background: "#f8fafc",
-                }}
-              >
-                <div style={{ fontWeight: 600 }}>{repo.name}</div>
-                <div style={{ color: "#475569", marginTop: "4px" }}>
-                  {repo.source_type === "local" ? "Local folder" : "GitHub repo"}
+            <div className="github-connection-card">
+              <div className="github-connection-copy">
+                <div className="mini-label" style={{ background: "rgba(255,255,255,0.14)", color: "#fff6f2" }}>
+                  GitHub Access
                 </div>
-                <div style={{ color: "#475569", marginTop: "4px", wordBreak: "break-all" }}>
+                <p>
+                  {githubConnection.connected
+                    ? `Connected as ${githubConnection.github_login}. Private GitHub imports can use this access token automatically.`
+                    : "Connect GitHub once to import private repositories without pasting a token each time."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={githubConnection.connected ? handleDisconnectGitHub : handleConnectGitHub}
+                disabled={githubLoading}
+                className="secondary-button github-connection-button"
+              >
+                {githubLoading ? "Working..." : githubConnection.connected ? "Disconnect GitHub" : "Connect GitHub"}
+              </button>
+            </div>
+
+            <div className="mode-switch">
+              <button
+                onClick={() => setMode("github")}
+                className={`mode-pill${mode === "github" ? " active" : ""}`}
+              >
+                GitHub URL
+              </button>
+              <button
+                onClick={() => setMode("local")}
+                className={`mode-pill${mode === "local" ? " active" : ""}`}
+              >
+                Local Folder
+              </button>
+            </div>
+
+            <div className="section" style={{ marginTop: "18px" }}>
+              <div className="form-row">
+                <label className="input-shell">
+                  <span className="input-label">{mode === "github" ? "Repo" : "Path"}</span>
+                  {mode === "github" ? (
+                    <input
+                      type="text"
+                      value={githubUrl}
+                      onChange={(e) => setGithubUrl(e.target.value)}
+                      placeholder="https://github.com/user/repo.git"
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      value={localPath}
+                      onChange={(e) => setLocalPath(e.target.value)}
+                      placeholder="C:\\Users\\DELL\\OneDrive\\Desktop\\GitMind\\gitmind-backend"
+                    />
+                  )}
+                </label>
+                {mode === "github" ? (
+                  <label className="input-shell">
+                    <span className="input-label">GitHub Token</span>
+                    <input
+                      type="password"
+                      value={githubToken}
+                      onChange={(e) => setGithubToken(e.target.value)}
+                      placeholder="Optional for private repositories"
+                    />
+                  </label>
+                ) : null}
+                <button onClick={handleSubmit} disabled={loading} className="primary-button">
+                  {loading ? "Indexing..." : "Open Index"}
+                </button>
+              </div>
+              {mode === "github" ? (
+                <p className="section-copy" style={{ marginTop: "12px" }}>
+                  {githubConnection.connected
+                    ? "Connected GitHub access will be used for private repositories automatically. The token field stays available as a one-time override."
+                    : "Leave the token blank for public repos. For private repos, connect GitHub or paste a one-time token with repository read access."}
+                </p>
+              ) : null}
+              {message ? <div className="feedback">{message}</div> : null}
+            </div>
+
+            <code>{mode === "github" ? "POST /repos/" : "POST /repos/local"}</code>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <div>
+            <h2 className="section-title">Imported Repositories</h2>
+            <p className="section-copy">Jump straight into any repo you already indexed.</p>
+          </div>
+        </div>
+
+        {repos.length === 0 ? (
+          <div className="empty-state">No repositories added yet.</div>
+        ) : (
+          <div className="repo-grid">
+            {repos.map((repo) => (
+              <div key={repo.id} className="repo-card">
+                <div className="repo-type">{repo.source_type === "local" ? "Local source" : "GitHub source"}</div>
+                <div className="repo-name">{repo.name}</div>
+                <div className="muted" style={{ wordBreak: "break-word" }}>
                   {repo.source_value}
                 </div>
-                <div style={{ marginTop: "12px" }}>
-                  <Link to={`/repos/${repo.id}`}>View indexed files</Link>
-                </div>
+                <Link to={`/app/repos/${repo.id}`} className="repo-link">
+                  View indexed files
+                </Link>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

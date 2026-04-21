@@ -1,0 +1,54 @@
+
+> gitmind-frontend@0.0.1 dev
+> vite --host 127.0.0.1 --port 5173
+
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m1997[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+[2m4:02:49 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:03:47 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:04:11 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m4:29:19 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:29:19 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:37:54 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m4:38:45 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m4:39:59 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:46:10 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:46:42 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m4:48:46 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:48:56 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m4:51:28 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m4:51:31 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m4:53:46 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m4:53:55 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m4:59:26 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m5:23:11 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m5:24:18 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:25:37 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:25:54 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m5:27:08 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:27:37 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m5:28:58 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:29:31 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m5:32:16 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m5:34:19 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:34:40 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:35:03 pm[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/pages/LoginPage.jsx[22m
+[2m5:35:09 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.jsx[22m
+[2m5:35:13 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m5:35:25 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/RepoDetails.jsx[22m
+[2m5:35:50 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/styles.css[22m
+[2m5:38:16 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LoginPage.jsx[22m
+[2m5:38:16 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LoginPage.jsx[22m
+[2m5:45:06 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.jsx, /src/pages/SearchPage.jsx, /src/pages/RepoDetails.jsx[22m
+[2m5:45:19 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/Home.jsx, /src/pages/SearchPage.jsx, /src/pages/RepoDetails.jsx[22m
+[2m5:45:28 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:45:56 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/App.jsx[22m
+[2m5:46:03 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LoginPage.jsx[22m
+[2m5:46:52 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LoginPage.jsx[22m
+[2m5:48:29 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LoginPage.jsx[22m
+[2m5:53:45 pm[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/pages/LoginPage.jsx[22m
+[2m6:27:18 pm[22m [36m[1m[vite][22m[39m [32m.env.development changed, restarting server...[39m
+[2m6:27:19 pm[22m [36m[1m[vite][22m[39m [32m.env.development changed, restarting server...[39m
+[2m6:27:19 pm[22m [36m[1m[vite][22m[39m server restarted.
